@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Passive Factory — Present Simple Passive</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cocoa:#2b1d16; --cocoa2:#3d2a20; --cream:#fff4e2; --mustard:#f2b134;
+  --orange:#e8692c; --teal:#2fa39a; --red:#d9483b; --blue:#3b7dd8; --ink:#2b1d16;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--cocoa);color:var(--cream);min-height:100vh;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 12px,transparent 12px 24px);}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#1f150f;border-bottom:4px solid var(--mustard)}
+.logo{font-family:'Bungee';font-size:22px;color:var(--mustard);letter-spacing:1px}
+.logo span{color:var(--orange)}
+.stars{font-family:'Bungee';font-size:20px;background:var(--cocoa2);padding:6px 16px;border-radius:30px;border:2px solid var(--mustard)}
+.stations{display:flex;gap:6px;padding:12px 28px;background:#241912;overflow-x:auto}
+.st{flex:1;min-width:90px;text-align:center;font-size:12px;font-weight:900;padding:8px 4px;border-radius:8px;background:var(--cocoa2);color:#a88f7d;cursor:pointer;border:2px solid transparent;text-transform:uppercase;letter-spacing:.5px}
+.st.active{border-color:var(--mustard);color:var(--mustard)}
+.st.done{background:var(--teal);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:28px 24px 110px}
+.slide{display:none;animation:in .45s ease}
+.slide.show{display:block}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+h1{font-family:'Bungee';font-size:46px;color:var(--mustard);line-height:1.1;margin-bottom:10px}
+h2{font-family:'Bungee';font-size:32px;color:var(--mustard);margin-bottom:6px}
+.sub{font-size:20px;color:#e8d4bd;margin-bottom:22px}
+.card{background:var(--cream);color:var(--ink);border-radius:18px;padding:26px;box-shadow:0 8px 0 #1a110c;margin-bottom:20px}
+.big{font-size:30px;font-weight:900;line-height:1.35}
+.btn{font-family:'Nunito';font-weight:900;font-size:20px;border:none;border-radius:14px;padding:14px 24px;cursor:pointer;background:var(--mustard);color:var(--ink);box-shadow:0 5px 0 #a8761a;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a8761a}
+.btn.alt{background:var(--orange);color:#fff;box-shadow:0 5px 0 #9c4317}
+.btn.ghost{background:transparent;color:var(--cream);border:2px solid #7a5d4b;box-shadow:none}
+.opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+.opt{font-family:'Nunito';font-weight:900;font-size:24px;padding:14px 26px;border-radius:14px;border:3px solid var(--cocoa);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+.opt:hover{background:#ffe9c2}
+.opt.right{background:var(--teal);border-color:var(--teal);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red);color:#fff;animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .4s}
+.gap{display:inline-block;min-width:120px;border-bottom:4px dashed var(--orange);text-align:center;color:var(--orange)}
+.fb{font-size:22px;font-weight:900;margin-top:16px;min-height:32px}
+.fb.ok{color:var(--teal)} .fb.no{color:var(--red)}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:14px 28px;background:#1f150fee;border-top:2px solid #4a3528}
+.counter{font-weight:900;color:#c9b19c;align-self:center}
+/* hook */
+.hookimg{font-size:90px;text-align:center;margin:6px 0}
+.reveal{display:none;margin-top:18px;font-size:22px;background:#ffe9c2;border-left:6px solid var(--orange);padding:14px 18px;border-radius:10px}
+/* transformer */
+.tf{min-height:90px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:30px;font-weight:900}
+.chip{padding:8px 14px;border-radius:10px;background:#eadbc6;opacity:0;transform:translateY(20px) scale(.8);animation:pop .4s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.c-obj{background:#cfe0fb;color:#1d4c94}.c-be{background:var(--mustard)}.c-v3{background:var(--orange);color:#fff}.c-by{background:#d8d0c8;color:#6b5a4d}.c-subj{background:#f6c9c4;color:#8a2a20}.c-verb{background:#e2d4f5;color:#5a3a8a}
+.arrow{font-family:'Bungee';font-size:24px;color:var(--orange);margin:14px 0}
+.formula{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-family:'Bungee';font-size:28px;justify-content:center;margin:10px 0}
+.formula div{padding:12px 20px;border-radius:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}h1{font-size:34px}.big{font-size:24px}}
+.note{font-size:18px;line-height:1.5}
+.note b{color:var(--orange)}
+/* timer */
+.bar{height:14px;background:#4a3528;border-radius:10px;overflow:hidden;margin:10px 0 18px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--mustard));width:100%;transition:width 1s linear}
+/* machine */
+.belt{position:relative;height:190px;background:#1f150f;border-radius:16px;overflow:hidden;margin-bottom:20px;border:3px solid #4a3528}
+.belt .track{position:absolute;bottom:30px;left:0;right:0;height:22px;background:repeating-linear-gradient(90deg,#555 0 20px,#333 20px 40px);animation:move 1s linear infinite}
+@keyframes move{to{background-position:40px 0}}
+.machine{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;width:200px;height:140px;background:var(--orange);border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:center;font-family:'Bungee';color:#fff;font-size:20px;text-align:center;z-index:2;box-shadow:inset 0 -10px 0 #9c4317}
+.machine .light{position:absolute;top:10px;right:14px;width:16px;height:16px;border-radius:50%;background:#555}
+.machine.on .light{background:#6f6;box-shadow:0 0 12px #6f6}
+.machine.err .light{background:#f44;box-shadow:0 0 12px #f44}
+.box{position:absolute;bottom:52px;padding:10px 16px;background:var(--mustard);color:var(--ink);font-weight:900;font-size:24px;border-radius:8px;transition:left 1.1s ease-in-out;z-index:1}
+/* chocolate */
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.step{background:#fff;color:var(--ink);border:3px solid #7a5d4b;border-radius:12px;padding:12px 16px;font-size:19px;font-weight:700;cursor:pointer}
+.step:hover{background:#ffe9c2}
+.line{counter-reset:s}
+.placed{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:10px;font-size:21px;font-weight:700;animation:in .3s}
+.placed::before{counter-increment:s;content:counter(s);font-family:'Bungee';background:var(--cocoa);color:var(--mustard);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.placed input{font-family:'Nunito';font-size:20px;font-weight:900;width:170px;padding:6px 10px;border:3px solid var(--orange);border-radius:8px;color:var(--orange)}
+.placed input.good{border-color:var(--teal);color:var(--teal);background:#e3f6f4}
+.placed input.bad{border-color:var(--red);animation:shake .4s}
+.choco{display:flex;gap:4px;margin:6px 0 16px}
+.choco div{flex:1;height:46px;background:#4a3528;border-radius:6px;transition:.5s}
+.choco div.f{background:linear-gradient(135deg,#6b3e26,#3b2014);box-shadow:inset 0 0 0 3px #7d4a2f}
+/* robot */
+.robot{display:flex;gap:20px;align-items:center}
+.bot{font-size:90px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.speech{flex:1;background:#fff;color:var(--ink);border-radius:20px;padding:22px;position:relative;font-size:30px;font-weight:900}
+.speech::before{content:'';position:absolute;left:-18px;top:40px;border:10px solid transparent;border-right:14px solid #fff}
+.w{cursor:pointer;padding:2px 4px;border-radius:6px;display:inline-block}
+.w:hover{background:#ffe9c2}
+.w.fixed{background:var(--teal);color:#fff}
+/* quiz */
+.flag{font-size:60px;margin-right:10px}
+/* spinner */
+.spin{font-size:34px;font-weight:900;text-align:center;padding:40px 20px;min-height:180px;display:flex;align-items:center;justify-content:center}
+.final{text-align:center}
+.tin{font-family:'Nunito';font-size:24px;font-weight:700;padding:12px 16px;border:3px solid var(--orange);border-radius:10px;width:100%;color:var(--ink)}
+.tin.good{border-color:var(--teal);background:#e3f6f4}
+.btn.ghost.dark{color:var(--ink);border-color:#c9b19c}
+.news{font-size:21px;line-height:1.8}
+.news .v{cursor:pointer;border-radius:6px;padding:1px 3px}
+.news .v:hover{background:#ffe9c2}
+.news .v.yes{background:var(--teal);color:#fff}
+.news .v.no{background:var(--red);color:#fff}
+.tfq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--cream);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:10px;font-size:20px;font-weight:700}
+.tfq span{flex:1;min-width:260px}
+.tfq .opt{font-size:18px;padding:8px 18px}
+.trophy{font-size:110px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">THE PASSIVE <span>FACTORY</span></div>
+  <div class="stars">⭐ <span id="stars">0</span></div>
+</header>
+<div class="stations" id="stations"></div>
+
+<main>
+
+<!-- 0. HOOK -->
+<section class="slide" data-name="Start">
+  <h1>Welcome to the<br>Passive Factory! 🏭</h1>
+  <p class="sub">Today you are new workers. Pass all stations — and we make real Lviv chocolate at the end!</p>
+  <div class="card note" style="background:#ffe9c2">
+    <b>How to work:</b> go through all 12 stations in order (button <b>Next →</b> at the bottom).
+    Every correct answer = ⭐. At the end, write your name on the <b>Finish</b> page.
+    If you work alone at home, take a screenshot of the Finish page and send it in Google Classroom.
+  </div>
+  <div class="card">
+    <div class="hookimg">☕</div>
+    <p class="big">Every day, about 2 billion cups of coffee <span class="gap" id="hookGap">?</span> in the world.</p>
+    <div class="opts" id="hookOpts"></div>
+    <div class="reveal" id="hookReveal">
+      ✅ <b>are drunk</b>! Who drinks them? People. But it's not important who — the <b>coffee</b> is important.<br>
+      That's the <b>Passive Voice</b>: we talk about the <u>thing</u>, not the person who does the action.
+    </div>
+  </div>
+</section>
+
+<!-- 1. RULE / TRANSFORMER -->
+<section class="slide" data-name="Rule">
+  <h2>Station 1: The Transformer</h2>
+  <p class="sub">Click the button and watch an active sentence turn passive.</p>
+  <div class="card">
+    <div class="tf" id="tfActive"></div>
+    <div class="arrow" id="tfArrow">▼ ACTIVE</div>
+    <div class="tf" id="tfPassive"></div>
+    <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn alt" id="tfBtn">⚙️ Transform!</button>
+      <button class="btn ghost" id="tfNext" style="color:var(--ink);border-color:#c9b19c">Next sentence →</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="formula">
+        <div class="c-obj">Object</div>+<div class="c-be">am / is / are</div>+<div class="c-v3">V3</div>
+      </div>
+      <p class="note" style="text-align:center">V3 = third form (Past Participle): make → <b>made</b>, write → <b>written</b>, clean → <b>cleaned</b></p>
+    </div>
+    <div class="card note">
+      <p>🔹 <b>is</b> — one thing: <i>Pizza <b>is</b> eaten.</i></p>
+      <p>🔹 <b>are</b> — many things: <i>Cars <b>are</b> made.</i></p>
+      <p>🔹 <b>by</b> — who does it (only if important): <i>Honey is made <b>by bees</b>.</i></p>
+      <p>🔹 Negative / question: <i>It <b>isn't</b> made. <b>Is</b> it made?</i></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. IS OR ARE -->
+<section class="slide" data-name="Is / Are">
+  <h2>Station 2: Is or Are? ⏱️</h2>
+  <p class="sub">Speed round! Choose fast — the clock is ticking (60 seconds).</p>
+  <div class="bar"><i id="ieBar"></i></div>
+  <div class="card">
+    <p class="big" id="ieQ"></p>
+    <div class="opts">
+      <button class="opt" data-a="is">is</button>
+      <button class="opt" data-a="are">are</button>
+    </div>
+    <div class="fb" id="ieFb"></div>
+  </div>
+  <button class="btn" id="ieStart">▶ Start the round</button>
+</section>
+
+<!-- 3. V3 MACHINE -->
+<section class="slide" data-name="V3 Machine">
+  <h2>Station 3: The V3 Machine</h2>
+  <p class="sub">The machine needs the third form of the verb. Feed it the right one!</p>
+  <div class="belt">
+    <div class="track"></div>
+    <div class="machine" id="mach"><div class="light"></div>V3<br>MACHINE</div>
+    <div class="box" id="mbox" style="left:20px">make</div>
+  </div>
+  <div class="card">
+    <p class="big" id="mQ"></p>
+    <div class="opts" id="mOpts"></div>
+    <div class="fb" id="mFb"></div>
+  </div>
+</section>
+
+<!-- 4. CHOCOLATE -->
+<section class="slide" data-name="Chocolate">
+  <h2>Station 4: Lviv Chocolate Line 🍫</h2>
+  <p class="sub">How is chocolate made? 1) Click the steps in the right order. 2) Write the verb in Present Simple Passive.</p>
+  <div class="choco" id="chocoBar"></div>
+  <div class="pool" id="pool"></div>
+  <div class="line" id="line"></div>
+  <div class="fb" id="cFb"></div>
+</section>
+
+<!-- QUALITY CONTROL: negatives & questions -->
+<section class="slide" data-name="Quality Control">
+  <h2>Station: Quality Control 🔍</h2>
+  <p class="sub">Inspectors ask questions and say what is NOT done. Make negatives (❌) and questions (❓).</p>
+  <div class="grid2">
+    <div class="card note" style="font-size:21px">
+      ➕ Chocolate <b>is made</b> here.<br>
+      ➖ Chocolate <b>isn't made</b> here.<br>
+      ❓ <b>Is</b> chocolate <b>made</b> here?
+    </div>
+    <div class="card note" style="font-size:21px">
+      ➕ Cars <b>are made</b> here.<br>
+      ➖ Cars <b>aren't made</b> here.<br>
+      ❓ <b>Are</b> cars <b>made</b> here?
+    </div>
+  </div>
+  <div class="card">
+    <p class="big" id="qcQ"></p>
+    <input class="tin" id="qcIn" autocomplete="off" placeholder="Write the full sentence">
+    <div class="opts" style="margin-top:12px">
+      <button class="btn" id="qcCheck">Check</button>
+      <button class="btn ghost dark" id="qcShow" style="display:none">Show answer</button>
+      <button class="btn alt" id="qcNext" style="display:none">Next →</button>
+    </div>
+    <div class="fb" id="qcFb"></div>
+  </div>
+</section>
+
+<!-- BY OR NOT -->
+<section class="slide" data-name="By or Not">
+  <h2>Station: To "by" or not to "by"? ✂️</h2>
+  <p class="sub">We use <b>by …</b> only when it is new or important information. If it is obvious (people, someone, bakers bake bread…), we cut it!</p>
+  <div class="card">
+    <p class="big" id="byQ"></p>
+    <div class="opts">
+      <button class="opt" data-a="keep">✅ Keep "by …"</button>
+      <button class="opt" data-a="cut">✂️ Cut "by …"</button>
+    </div>
+    <div class="fb" id="byFb"></div>
+  </div>
+  <button class="btn" id="byNext" style="display:none">Next →</button>
+</section>
+
+<!-- REWRITE -->
+<section class="slide" data-name="Rewrite">
+  <h2>Station: Rewrite Department ✍️</h2>
+  <p class="sub">Turn the ACTIVE sentence into PASSIVE. Write the full sentence. Use "by …" only if it is important!</p>
+  <div class="card">
+    <p class="big" id="rwQ"></p>
+    <p class="note" id="rwHint" style="color:#8a6f5c;margin:6px 0 10px"></p>
+    <input class="tin" id="rwIn" autocomplete="off" placeholder="Write the passive sentence">
+    <div class="opts" style="margin-top:12px">
+      <button class="btn" id="rwCheck">Check</button>
+      <button class="btn ghost dark" id="rwShow" style="display:none">Show answer</button>
+      <button class="btn alt" id="rwNext" style="display:none">Next →</button>
+    </div>
+    <div class="fb" id="rwFb"></div>
+  </div>
+</section>
+
+<!-- 5. WORLD QUIZ -->
+<section class="slide" data-name="World Quiz">
+  <h2>Station 5: Export Department 🌍</h2>
+  <p class="sub">First choose the correct form. Then guess the country!</p>
+  <div class="card">
+    <p class="big" id="wQ"></p>
+    <div class="opts" id="wOpts"></div>
+    <div class="fb" id="wFb"></div>
+  </div>
+  <button class="btn" id="wNext" style="display:none">Next product →</button>
+</section>
+
+<!-- 6. ROBOT -->
+<section class="slide" data-name="Robot">
+  <h2>Station 6: Fix the Robot 🤖</h2>
+  <p class="sub">PASS-O-BOT is broken. Click the WRONG word, then fix it.</p>
+  <div class="robot">
+    <div class="bot" id="bot">🤖</div>
+    <div class="speech" id="rS"></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="opts" id="rOpts" style="margin-top:0"></div>
+    <div class="fb" id="rFb">Find the mistake!</div>
+  </div>
+  <button class="btn" id="rNext" style="display:none">Next sentence →</button>
+</section>
+
+<!-- READING -->
+<section class="slide" data-name="Reading">
+  <h2>Station: The Factory Newspaper 📰</h2>
+  <p class="sub"><b>Task 1:</b> Read the text. Click all the <b>passive</b> forms (there are 10). Careful — some verbs are active!</p>
+  <div class="card news">
+    <h3 style="font-family:'Bungee';font-size:24px;margin-bottom:10px">Lviv — the City of Coffee and Chocolate</h3>
+    <div id="newsText"></div>
+    <div class="fb" id="newsFb">Found: 0 / 10</div>
+  </div>
+  <p class="sub" style="margin-top:10px"><b>Task 2:</b> True or False?</p>
+  <div id="tfBox"></div>
+</section>
+
+<!-- 7. MADE IN UKRAINE (writing) -->
+<section class="slide" data-name="Made in UA">
+  <h2>Station 7: Made in Ukraine 🇺🇦</h2>
+  <p class="sub">Spin the wheel. Write the verb in Present Simple Passive and press Enter (or Check).</p>
+  <div class="card">
+    <div class="spin" id="spin">Press SPIN!</div>
+    <div id="spinIn" style="display:none;text-align:center">
+      <input id="spinAns" autocomplete="off" placeholder="is / are + V3" style="font-family:'Nunito';font-size:26px;font-weight:900;padding:10px 16px;border:3px solid var(--orange);border-radius:10px;width:300px;color:var(--orange)">
+      <button class="btn" id="spinCheck" style="margin-left:10px">Check</button>
+      <div class="fb" id="spinFb"></div>
+    </div>
+  </div>
+  <button class="btn alt" id="spinBtn">🎰 SPIN</button>
+  <span class="counter" id="spinCount" style="margin-left:16px;font-size:20px">0 / 8 sentences</span>
+</section>
+
+<!-- FINAL TEST -->
+<section class="slide" data-name="Final Test">
+  <h2>Station: Boss Level 👑</h2>
+  <p class="sub">The final factory exam. <b>Only ONE try</b> for each question — think first!</p>
+  <div class="card">
+    <p class="note" id="exN" style="color:#8a6f5c"></p>
+    <p class="big" id="exQ"></p>
+    <div class="opts" id="exOpts"></div>
+    <div class="fb" id="exFb"></div>
+  </div>
+  <button class="btn" id="exNext" style="display:none">Next question →</button>
+</section>
+
+<!-- 8. FINAL -->
+<section class="slide final" data-name="Finish">
+  <div class="trophy">🏆</div>
+  <h1>Factory report</h1>
+  <div class="card" style="text-align:left">
+    <p class="note" style="margin-bottom:10px">Write your name:</p>
+    <input id="stuName" autocomplete="off" placeholder="Name Surname, class" style="font-family:'Nunito';font-size:24px;font-weight:900;padding:10px 14px;border:3px solid var(--cocoa);border-radius:10px;width:100%;max-width:460px">
+    <p class="big" style="margin-top:18px" id="repName"></p>
+    <p class="big">Total: <b id="finalStars">0</b> ⭐</p>
+    <div id="report" class="note" style="font-size:20px;margin-top:10px"></div>
+  </div>
+  <div class="card" style="text-align:left">
+    <p class="big">Remember:</p>
+    <p class="note" style="font-size:22px">Object + <b>am / is / are</b> + <b>V3</b> (+ by ...)<br>
+    <i>Chocolate <b>is made</b> in Lviv. Pysanky <b>are painted</b> for Easter.</i></p>
+  </div>
+  <p class="sub" style="color:var(--mustard)">📸 Working alone? Take a screenshot of this page and send it in Google Classroom.</p>
+</section>
+
+</main>
+
+<nav class="bottom">
+  <button class="btn ghost" id="prev">← Back</button>
+  <span class="counter" id="counter"></span>
+  <button class="btn" id="next">Next →</button>
+</nav>
+
+<script>
+/* ---------- helpers ---------- */
+let stars=0;const perSt={};
+const $=id=>document.getElementById(id);
+function addStar(n=1){stars+=n;$('stars').textContent=stars;const k=slides[cur].dataset.name;perSt[k]=(perSt[k]||0)+n;}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(s){return s.toLowerCase().trim().replace(/\s+/g,' ').replace(/[’']/g,"'")}
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const stEl=$('stations');
+slides.forEach((s,i)=>{const h=s.querySelector('h2');if(h)h.textContent=h.textContent.replace(/^Station( \d+)?:/,`Station ${i}:`);});
+slides.forEach((s,i)=>{const d=document.createElement('div');d.className='st';d.textContent=s.dataset.name;d.onclick=()=>go(i);stEl.appendChild(d)});
+function go(i){
+  if(i<0||i>=slides.length)return;
+  slides[cur].classList.remove('show');
+  stEl.children[cur].classList.add('done');
+  cur=i;slides[cur].classList.add('show');
+  [...stEl.children].forEach((c,k)=>c.classList.toggle('active',k===cur));
+  $('counter').textContent=`${cur+1} / ${slides.length}`;
+  $('prev').style.visibility=cur?'visible':'hidden';
+  $('next').style.visibility=cur<slides.length-1?'visible':'hidden';
+  if(slides[cur].dataset.name==='Finish')buildReport();
+  window.scrollTo(0,0);
+}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+slides[0].classList.add('show');stEl.children[0].classList.add('active');$('counter').textContent=`1 / ${slides.length}`;$('prev').style.visibility='hidden';
+
+/* ---------- 0. hook ---------- */
+(()=>{
+  const o=$('hookOpts');let done=false;
+  shuffle(['drink','are drunk','drinks']).forEach(a=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=a;
+    b.onclick=()=>{if(done)return;
+      if(a==='are drunk'){b.classList.add('right');$('hookGap').textContent='are drunk';$('hookReveal').style.display='block';done=true;addStar();}
+      else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),500)}};
+    o.appendChild(b);
+  });
+})();
+
+/* ---------- 1. transformer ---------- */
+const TF=[
+  {a:[['People','c-subj'],['speak','c-verb'],['English','c-obj'],['all over the world.','']],
+   p:[['English','c-obj'],['is','c-be'],['spoken','c-v3'],['all over the world.','']]},
+  {a:[['Bees','c-subj'],['make','c-verb'],['honey.','c-obj']],
+   p:[['Honey','c-obj'],['is','c-be'],['made','c-v3'],['by bees.','c-by']]},
+  {a:[['Farmers','c-subj'],['grow','c-verb'],['coffee','c-obj'],['in Brazil.','']],
+   p:[['Coffee','c-obj'],['is','c-be'],['grown','c-v3'],['in Brazil.','']]},
+  {a:[['Workers','c-subj'],['build','c-verb'],['new houses','c-obj'],['every year.','']],
+   p:[['New houses','c-obj'],['are','c-be'],['built','c-v3'],['every year.','']]},
+  {a:[['Millions of people','c-subj'],['watch','c-verb'],['this video.','c-obj']],
+   p:[['This video','c-obj'],['is','c-be'],['watched','c-v3'],['by millions of people.','c-by']]}
+];
+let tfi=0;
+function chips(el,arr){el.innerHTML='';arr.forEach(([t,c],k)=>{const s=document.createElement('span');s.className='chip '+c;s.textContent=t;s.style.animationDelay=(k*0.18)+'s';el.appendChild(s)})}
+function tfShow(){chips($('tfActive'),TF[tfi].a);$('tfPassive').innerHTML='';$('tfArrow').textContent='▼ ACTIVE → PASSIVE ?'}
+$('tfBtn').onclick=()=>{chips($('tfPassive'),TF[tfi].p);$('tfArrow').textContent='▼ PASSIVE'};
+$('tfNext').onclick=()=>{tfi=(tfi+1)%TF.length;tfShow()};
+tfShow();
+
+/* ---------- 2. is / are ---------- */
+const IE=[
+ ['Pizza ___ eaten all over the world.','is'],['Cars ___ made in this factory.','are'],
+ ['English ___ spoken in many countries.','is'],['These phones ___ sold online.','are'],
+ ['Rice ___ grown in Asia.','is'],['Letters ___ delivered every morning.','are'],
+ ['The museum ___ visited by tourists.','is'],['My jeans ___ washed once a week.','are'],
+ ['Money ___ kept in a bank.','is'],['The news ___ shown at 9 pm.','is'],
+ ['Apples ___ picked in autumn.','are'],['Ice cream ___ sold in summer.','is'],
+ ['The windows ___ cleaned on Fridays.','are'],['Football ___ played by children in the yard.','is']
+];
+let ieList=[],ieI=0,ieT=null,ieTime=60,ieOn=false,ieRound=0;
+function ieShow(){const q=ieList[ieI];$('ieQ').innerHTML=q[0].replace('___','<span class="gap">___</span>');$('ieFb').textContent=''}
+$('ieStart').onclick=()=>{
+  ieList=shuffle(IE);ieI=0;ieTime=60;ieOn=true;ieRound++;let score=0;$('ieStart').style.display='none';ieShow();
+  $('ieBar').style.width='100%';
+  clearInterval(ieT);ieT=setInterval(()=>{ieTime--;$('ieBar').style.width=(ieTime/60*100)+'%';if(ieTime<=0)ieEnd()},1000);
+  slides[2].querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(!ieOn)return;const q=ieList[ieI];
+    if(b.dataset.a===q[1]){score++;if(ieRound===1)addStar();$('ieFb').className='fb ok';$('ieFb').textContent='✔ '+q[0].replace('___',q[1]);}
+    else{$('ieFb').className='fb no';$('ieFb').textContent='✘ '+q[0].replace('___',q[1]);b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400)}
+    ieI++;if(ieI>=ieList.length){ieEnd();return}
+    setTimeout(()=>{if(ieOn)$('ieQ').innerHTML=ieList[ieI][0].replace('___','<span class="gap">___</span>')},500);
+  });
+  function ieEnd(){clearInterval(ieT);ieOn=false;$('ieQ').innerHTML=`⏰ Time! You got <b>${score}</b> correct.`+(ieRound>1?' <span style="font-size:18px">(stars count only for the first round)</span>':'');$('ieFb').textContent='';$('ieStart').textContent='🔁 Play again';$('ieStart').style.display='inline-block'}
+};
+$('ieQ').innerHTML='Is it <b>one</b> thing or <b>many</b> things? Press start!';
+
+/* ---------- 3. V3 machine ---------- */
+const V3=[
+ ['make','made',['maked','made','make']],['write','written',['wrote','writed','written']],
+ ['grow','grown',['grown','growed','grew']],['speak','spoken',['spoke','spoken','speaked']],
+ ['build','built',['builded','built','build']],['sell','sold',['sold','selled','sell']],
+ ['eat','eaten',['ate','eated','eaten']],['clean','cleaned',['cleaned','clean','cleant']],
+ ['take','taken',['took','taken','taked']],['steal','stolen',['stole','stealed','stolen']],
+ ['find','found',['finded','found','find']],['drive','driven',['drove','driven','drived']]
+];
+let vList=shuffle(V3),vI=0,vLock=false;
+function vShow(){
+  const [v,ans,opts]=vList[vI];const box=$('mbox');
+  box.style.transition='none';box.style.left='20px';box.textContent=v;box.style.background='var(--mustard)';
+  $('mach').className='machine';
+  $('mQ').innerHTML=`<b>${v}</b> → ? &nbsp; <span style="font-size:20px;color:#8a6f5c">(${vI+1}/${vList.length})</span>`;
+  $('mFb').textContent='';
+  const o=$('mOpts');o.innerHTML='';
+  shuffle(opts).forEach(a=>{const b=document.createElement('button');b.className='opt';b.textContent=a;
+    b.onclick=()=>{if(vLock)return;
+      if(a===ans){vLock=true;b.classList.add('right');addStar();$('mach').className='machine on';
+        box.style.transition='left 1.1s ease-in-out';box.style.left='calc(50% - 40px)';
+        setTimeout(()=>{box.textContent=ans;box.style.background='#7fe0d6';box.style.left='calc(100% - 160px)'},1200);
+        $('mFb').className='fb ok';$('mFb').textContent=`✔ ${v} → ${ans}`;
+        setTimeout(()=>{vI++;if(vI>=vList.length){$('mQ').innerHTML='🎉 The machine is happy! All verbs done.';$('mOpts').innerHTML='';}else{vLock=false;vShow()}},2600);
+      }else{b.classList.add('wrong');$('mach').className='machine err';$('mFb').className='fb no';$('mFb').textContent='Error! Try again.';setTimeout(()=>b.classList.remove('wrong'),400)}
+    };o.appendChild(b)});
+}
+vShow();
+
+/* ---------- 4. chocolate ---------- */
+const CH=[
+ ['Cocoa beans','(grow)','are grown','in Africa and South America.'],
+ ['The beans','(pick)','are picked','and dried in the sun.'],
+ ['Then the dry beans','(send)','are sent','to a chocolate factory in Lviv.'],
+ ['The beans','(roast)','are roasted','at a high temperature.'],
+ ['Sugar and milk','(add)','are added','to the cocoa mass.'],
+ ['The hot chocolate','(pour)','is poured','into moulds.'],
+ ['Finally, the bars','(wrap)','are wrapped','and sold in shops.']
+];
+let cNext=0,cGood=0;
+(()=>{
+  const bar=$('chocoBar');CH.forEach(()=>bar.appendChild(document.createElement('div')));
+  const pool=$('pool');
+  shuffle(CH.map((c,i)=>i)).forEach(i=>{
+    const c=CH[i];const s=document.createElement('div');s.className='step';
+    s.textContent=`${c[0]} ___ ${c[1]} ${c[3]}`;
+    s.onclick=()=>{
+      if(i===cNext){s.remove();place(i);cNext++;$('cFb').textContent='';
+        if(cNext===CH.length){$('cFb').className='fb ok';$('cFb').textContent='✔ Correct order! Now write the verbs.'}}
+      else{s.classList.add('shake');setTimeout(()=>s.classList.remove('shake'),400);$('cFb').className='fb no';$('cFb').textContent='Not this step yet! What happens first?'}
+    };pool.appendChild(s);
+  });
+  function place(i){
+    const c=CH[i];const d=document.createElement('div');d.className='placed';
+    d.innerHTML=`<span>${c[0]}</span><input placeholder="${c[1]}" autocomplete="off"><span>${c[3]}</span>`;
+    const inp=d.querySelector('input');
+    const check=()=>{if(inp.classList.contains('good'))return;
+      if(norm(inp.value)===c[2]){inp.classList.add('good');inp.disabled=true;cGood++;addStar();bar.children[cGood-1].classList.add('f');
+        if(cGood===CH.length){$('cFb').className='fb ok';$('cFb').textContent='🍫 Your Lviv chocolate is ready! Great job!'}}
+      else if(inp.value.trim()){inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),400)}};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+    inp.addEventListener('blur',check);
+    $('line').appendChild(d);
+  }
+})();
+
+/* ---------- 5. world quiz ---------- */
+const WQ=[
+ {s:'Most of the world\'s coffee ___ (grow) in ___.',f:['is grown','are grown','grows'],fa:'is grown',c:['🇧🇷 Brazil','🇮🇹 Italy','🇫🇷 France'],ca:'🇧🇷 Brazil',e:'☕'},
+ {s:'Kangaroos ___ (find) in the wild only in ___.',f:['is found','are found','find'],fa:'are found',c:['🇦🇺 Australia','🇿🇦 South Africa','🇮🇳 India'],ca:'🇦🇺 Australia',e:'🦘'},
+ {s:'Portuguese ___ (speak) by more than 200 million people in ___.',f:['is spoken','are spoken','is speak'],fa:'is spoken',c:['🇪🇸 Spain','🇧🇷 Brazil','🇲🇽 Mexico'],ca:'🇧🇷 Brazil',e:'🗣️'},
+ {s:'Most of the world\'s maple syrup ___ (produce) in ___.',f:['are produced','is produced','produces'],fa:'is produced',c:['🇺🇸 USA','🇸🇪 Sweden','🇨🇦 Canada'],ca:'🇨🇦 Canada',e:'🍁'},
+ {s:'Millions of tulips ___ (grow) every year in ___.',f:['are grown','is grown','are grow'],fa:'are grown',c:['🇳🇱 the Netherlands','🇬🇷 Greece','🇯🇵 Japan'],ca:'🇳🇱 the Netherlands',e:'🌷'},
+ {s:'Pysanky ___ (paint) for Easter in ___.',f:['is painted','are painted','paints'],fa:'are painted',c:['🇺🇦 Ukraine','🇳🇴 Norway','🇵🇹 Portugal'],ca:'🇺🇦 Ukraine',e:'🥚'}
+];
+let wI=0;
+function wShow(){
+  const q=WQ[wI];let phase=0;$('wNext').style.display='none';$('wFb').textContent='';
+  const render=(f,c)=>{let n=0;return q.s.replace(/___/g,()=>{n++;return n===1?`<span class="gap">${f||'___'}</span>`:`<span class="gap">${c||'___'}</span>`})};
+  $('wQ').innerHTML=`<span class="flag">${q.e}</span>`+render();
+  const o=$('wOpts');
+  const build=(arr,ans,cb)=>{o.innerHTML='';arr.forEach(a=>{const b=document.createElement('button');b.className='opt';b.textContent=a;
+    b.onclick=()=>{if(b.classList.contains('right'))return;if(a===ans){b.classList.add('right');addStar();cb()}else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400)}};o.appendChild(b)})};
+  build(shuffle(q.f),q.fa,()=>{
+    $('wQ').innerHTML=`<span class="flag">${q.e}</span>`+render(q.fa);
+    $('wFb').className='fb ok';$('wFb').textContent='✔ Grammar correct! Now guess the country.';
+    setTimeout(()=>build(shuffle(q.c),q.ca,()=>{
+      $('wQ').innerHTML=`<span class="flag">${q.e}</span>`+render(q.fa,q.ca.replace(/^\S+\s/,''));
+      $('wFb').textContent='🌍 Yes!';
+      if(wI<WQ.length-1)$('wNext').style.display='inline-block';else $('wFb').textContent='🌍 Export department complete!';
+    }),700);
+  });
+}
+$('wNext').onclick=()=>{wI++;wShow()};
+wShow();
+
+/* ---------- 6. robot ---------- */
+const RB=[
+ {w:'The rooms is cleaned every day.',bad:2,fix:'are',opts:['are','be','am']},
+ {w:'This song is sing by millions of people.',bad:4,fix:'sung',opts:['sang','sung','singed']},
+ {w:'Football is play all over the world.',bad:3,fix:'played',opts:['plays','playing','played']},
+ {w:'Bread are sold in this shop.',bad:2,fix:'is',opts:['is','am','be']},
+ {w:'The dogs are feed twice a day.',bad:4,fix:'fed',opts:['feeded','fed','feeds']},
+ {w:'These cakes are bake by my grandma.',bad:4,fix:'baked',opts:['baked','baking','bakes']},
+ {w:'Smartphones is used by everybody.',bad:2,fix:'are',opts:['are','am','be']}
+];
+let rI=0;
+function rShow(){
+  const r=RB[rI];const words=r.w.split(' ');let found=false;
+  $('rNext').style.display='none';$('rOpts').innerHTML='';$('rFb').className='fb';$('rFb').textContent='Find the mistake! Click the wrong word.';
+  $('bot').textContent='🤖';
+  $('rS').innerHTML=words.map((w,k)=>`<span class="w" data-k="${k+1}">${w}</span>`).join(' ');
+  $('rS').querySelectorAll('.w').forEach(sp=>sp.onclick=()=>{
+    if(found)return;
+    if(+sp.dataset.k===r.bad){found=true;sp.style.background='var(--red)';sp.style.color='#fff';
+      $('rFb').className='fb';$('rFb').textContent='Yes, that is the mistake! Now choose the correct word:';
+      shuffle(r.opts).forEach(a=>{const b=document.createElement('button');b.className='opt';b.textContent=a;
+        b.onclick=()=>{if(a===r.fix){b.classList.add('right');sp.textContent=a;sp.className='w fixed';sp.style.background='';addStar(2);
+          $('bot').textContent='😎';$('rFb').className='fb ok';$('rFb').textContent='✔ Robot repaired! +2 ⭐';
+          if(rI<RB.length-1)$('rNext').style.display='inline-block';else $('rFb').textContent='✔ PASS-O-BOT is fully repaired! 🎉'}
+          else{b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),400)}};
+        $('rOpts').appendChild(b)});
+    }else{sp.classList.add('shake');setTimeout(()=>sp.classList.remove('shake'),400);$('rFb').className='fb no';$('rFb').textContent='This word is OK. Look again!'}
+  });
+}
+$('rNext').onclick=()=>{rI++;rShow()};
+rShow();
+
+/* ---------- 7. Made in Ukraine (writing, self-check) ---------- */
+const SP=[
+ ['Varenyky','(make)','are made','with potatoes, cheese or cherries.','🥟'],
+ ['Borshch','(cook)','is cooked','with beetroot.','🍲'],
+ ['In Lviv, a lot of coffee','(drink)','is drunk','every day.','☕'],
+ ['Pysanky','(paint)','are painted','before Easter.','🥚'],
+ ['Christmas','(celebrate)','is celebrated','on the 25th of December.','🎄'],
+ ['Vyshyvankas','(wear)','are worn','on Vyshyvanka Day.','👕'],
+ ['Sunflowers','(grow)','are grown','in many parts of Ukraine.','🌻'],
+ ['Ukrainian','(speak)','is spoken','by millions of people.','🗣️'],
+ ['Lviv chocolate','(sell)','is sold','in many shops.','🍫'],
+ ['Kyiv cakes','(buy)','are bought','as a souvenir.','🎂']
+];
+const SP_NEED=8;let spinning=false,spDone=0,spQ=null,spPool=shuffle(SP);
+function spText(q,fill){return `${q[4]} ${q[0]} <span class="gap">${fill||'___'}</span> ${fill?'':q[1]+' '}${q[3]}`}
+$('spinBtn').onclick=()=>{
+  if(spinning||spDone>=SP_NEED||(spQ&&!spQ.ok))return;spinning=true;let n=0;const total=14+Math.floor(Math.random()*8);
+  $('spinIn').style.display='none';
+  const t=setInterval(()=>{const r=SP[Math.floor(Math.random()*SP.length)];$('spin').innerHTML=spText(r);n++;
+    if(n>=total){clearInterval(t);spinning=false;spQ={q:spPool.pop(),ok:false};$('spin').innerHTML=spText(spQ.q);
+      $('spinIn').style.display='block';$('spinAns').value='';$('spinAns').disabled=false;$('spinFb').textContent='';$('spinAns').focus();
+      $('spinBtn').style.opacity=.4}},90);
+};
+function spCheck(){
+  if(!spQ||spQ.ok)return;const v=norm($('spinAns').value);if(!v)return;
+  if(v===spQ.q[2]){spQ.ok=true;spDone++;addStar();$('spin').innerHTML=spText(spQ.q,spQ.q[2]);$('spinAns').disabled=true;
+    $('spinFb').className='fb ok';$('spinFb').textContent='✔ Correct!';$('spinCount').textContent=`${spDone} / ${SP_NEED} sentences`;
+    $('spinBtn').style.opacity=spDone>=SP_NEED?.4:1;
+    if(spDone>=SP_NEED){$('spinFb').textContent='🎉 Station complete! Go to Finish →'}}
+  else{$('spinAns').classList.add('shake');setTimeout(()=>$('spinAns').classList.remove('shake'),400);
+    $('spinFb').className='fb no';$('spinFb').textContent='Not yet. Remember: is / are + V3. Try again!'}
+}
+$('spinCheck').onclick=spCheck;
+$('spinAns').addEventListener('keydown',e=>{if(e.key==='Enter')spCheck()});
+
+/* ---------- typed tasks (Quality Control, Rewrite) ---------- */
+function normS(s){return norm(s).replace(/[.?!,]/g,'').replace(/\bisn'?t\b/g,'is not').replace(/\baren'?t\b/g,'are not').replace(/\s+/g,' ').trim()}
+function typedTask(px,items,per){
+  let i=0,tries=0,done=false;
+  const q=$(px+'Q'),inp=$(px+'In'),fb=$(px+'Fb'),chk=$(px+'Check'),shw=$(px+'Show'),nxt=$(px+'Next'),hint=$(px+'Hint');
+  function show(){const it=items[i];tries=0;done=false;
+    q.innerHTML=`<span style="font-size:18px;color:#8a6f5c">${i+1}/${items.length}</span><br>`+it.p;
+    if(hint)hint.textContent=it.h?'💡 Start with: '+it.h:'';
+    inp.value='';inp.disabled=false;inp.className='tin';fb.textContent='';shw.style.display='none';nxt.style.display='none';}
+  function check(){if(done)return;const v=normS(inp.value);if(!v)return;const it=items[i];
+    if(it.a.some(a=>normS(a)===v)){done=true;addStar(per);inp.className='tin good';inp.disabled=true;fb.className='fb ok';fb.textContent=`✔ Correct! +${per} ⭐`;finish();}
+    else{tries++;inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);fb.className='fb no';
+      fb.textContent=tries>=2?'Not yet. Check is/are and V3, or click "Show answer".':'Not yet. Check the word order, is/are and V3.';
+      if(tries>=2)shw.style.display='inline-block';}}
+  function finish(){shw.style.display='none';if(i<items.length-1)nxt.style.display='inline-block';else fb.textContent+='  🎉 Station complete!'}
+  chk.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+  shw.onclick=()=>{done=true;inp.value=items[i].a[0];inp.disabled=true;fb.className='fb';fb.textContent='Answer: '+items[i].a[0]+' (no stars)';finish()};
+  nxt.onclick=()=>{i++;show()};
+  show();
+}
+typedTask('qc',[
+ {p:'Cars are made in this factory. → ❌',a:["Cars aren't made in this factory."]},
+ {p:'English is spoken here. → ❓',a:['Is English spoken here?']},
+ {p:'The rooms are cleaned every day. → ❓',a:['Are the rooms cleaned every day?']},
+ {p:'Meat is sold in this shop. → ❌',a:["Meat isn't sold in this shop."]},
+ {p:'The letters are written by hand. → ❌',a:["The letters aren't written by hand."]},
+ {p:'Tea is grown in Ukraine. → ❌',a:["Tea isn't grown in Ukraine."]},
+ {p:'The windows are washed on Fridays. → ❓',a:['Are the windows washed on Fridays?']},
+ {p:'Breakfast is served at 8 o\'clock. → ❓',a:["Is breakfast served at 8 o'clock?",'Is breakfast served at 8?']}
+],2);
+typedTask('rw',[
+ {p:'People speak Ukrainian in Ukraine.',h:'Ukrainian …',a:['Ukrainian is spoken in Ukraine.']},
+ {p:'They make cheese from milk.',h:'Cheese …',a:['Cheese is made from milk.']},
+ {p:'Someone cleans the classroom every evening.',h:'The classroom …',a:['The classroom is cleaned every evening.']},
+ {p:'Millions of people watch this show.',h:'This show …',a:['This show is watched by millions of people.']},
+ {p:'They sell newspapers in kiosks.',h:'Newspapers …',a:['Newspapers are sold in kiosks.','Newspapers are sold in kiosks by them.']},
+ {p:'My mum cooks dinner.',h:'Dinner …',a:['Dinner is cooked by my mum.']},
+ {p:'Farmers grow sunflowers in Ukraine.',h:'Sunflowers …',a:['Sunflowers are grown in Ukraine.','Sunflowers are grown in Ukraine by farmers.','Sunflowers are grown by farmers in Ukraine.']},
+ {p:'The postman delivers letters every day.',h:'Letters …',a:['Letters are delivered every day.','Letters are delivered by the postman every day.','Letters are delivered every day by the postman.']}
+],2);
+
+/* ---------- by or not ---------- */
+const BY=[
+ ['English is spoken <u>by people</u> in many countries.','cut','"People" is obvious — who else speaks English? 🙂'],
+ ['This hotel is owned <u>by a famous footballer</u>.','keep','A famous footballer — that is interesting, new information!'],
+ ['Cars are repaired <u>by mechanics</u>.','cut','Of course mechanics repair cars. Obvious!'],
+ ['These songs are sung <u>by a Ukrainian band</u>.','keep','We want to know WHO sings — important information.'],
+ ['Bread is baked <u>by bakers</u>.','cut','Bakers bake bread — nothing new.'],
+ ['This blog is written <u>by a 12-year-old girl</u>.','keep','Wow! That is the most interesting part of the sentence.'],
+ ['Rubbish is collected <u>by someone</u> every Monday.','cut','"Someone" gives no information. Cut it!'],
+ ['Our flat is cleaned <u>by my dad</u> on Saturdays.','keep','We want to know who in the family does it.']
+];
+let byI=0,byLock=false;
+function byShow(){byLock=false;$('byQ').innerHTML=`<span style="font-size:18px;color:#8a6f5c">${byI+1}/${BY.length}</span><br>`+BY[byI][0];$('byFb').textContent='';$('byNext').style.display='none';
+  slides.find(s=>s.dataset.name==='By or Not').querySelectorAll('.opt').forEach(b=>b.className='opt')}
+slides.find(s=>s.dataset.name==='By or Not').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  if(byLock)return;byLock=true;const it=BY[byI];
+  if(b.dataset.a===it[1]){b.classList.add('right');addStar();$('byFb').className='fb ok';$('byFb').textContent='✔ '+it[2]}
+  else{b.classList.add('wrong');$('byFb').className='fb no';$('byFb').textContent='✘ '+it[2]}
+  if(byI<BY.length-1)$('byNext').style.display='inline-block';else $('byFb').textContent+='  🎉 Station complete!';
+});
+$('byNext').onclick=()=>{byI++;byShow()};
+byShow();
+
+/* ---------- reading ---------- */
+(()=>{
+  const T=`Lviv [[is called]] the coffee capital of Ukraine. Every year the city {{welcomes}} thousands of tourists, and many of them {{come}} for the coffee. Coffee beans [[are not grown]] in Ukraine, of course. They [[are brought]] from Africa and South America. In some Lviv cafés, the beans [[are roasted]] right in front of the visitors. The coffee [[is]] often [[served]] with cinnamon or chocolate.<br><br>
+Lviv is also famous for its chocolate. In the Chocolate Workshop, sweets [[are made]] by hand. Visitors {{watch}} the chocolatiers at work. Small chocolate figures [[are decorated]] with nuts and dried fruit, and every box [[is wrapped]] in bright paper. A lot of chocolate [[is sold]] as souvenirs. Tourists {{love}} it, and they {{take}} it home to their families.<br><br>
+Today Lviv coffee and chocolate [[are known]] all over Ukraine.`;
+  let gid=0;
+  $('newsText').innerHTML=T.replace(/\[\[(.+?)\]\]/g,(m,w)=>{
+      // "is ... served" split: both parts share a group id
+      if(w==='is'){gid++;return `<span class="v" data-p="1" data-g="${gid}">${w}</span>`}
+      if(w==='served')return `<span class="v" data-p="1" data-g="${gid}">${w}</span>`;
+      gid++;return `<span class="v" data-p="1" data-g="${gid}">${w}</span>`})
+    .replace(/\{\{(.+?)\}\}/g,(m,w)=>`<span class="v" data-p="0">${w}</span>`);
+  const total=10;let found=0;
+  $('newsText').querySelectorAll('.v').forEach(s=>s.onclick=()=>{
+    if(s.dataset.p==='1'){if(s.classList.contains('yes'))return;
+      $('newsText').querySelectorAll(`.v[data-g="${s.dataset.g}"]`).forEach(x=>x.classList.add('yes'));found++;addStar();
+      $('newsFb').className='fb ok';$('newsFb').textContent=`Found: ${found} / ${total}`+(found===total?'  🎉 All passive forms found!':'');}
+    else{s.classList.add('no','shake');$('newsFb').className='fb no';$('newsFb').textContent=`"${s.textContent}" is ACTIVE — the subject does the action itself! (Found: ${found} / ${total})`;
+      setTimeout(()=>s.classList.remove('no','shake'),900)}
+  });
+  const TF=[
+    ['Coffee beans are grown in Lviv.',false],
+    ['In some cafés, coffee beans are roasted in front of visitors.',true],
+    ['Sweets in the Chocolate Workshop are made by machines.',false],
+    ['Chocolate figures are decorated with nuts and dried fruit.',true],
+    ['A lot of chocolate is bought as souvenirs.',true]
+  ];
+  TF.forEach(([q,a],k)=>{const d=document.createElement('div');d.className='tfq';
+    d.innerHTML=`<span>${k+1}. ${q}</span><button class="opt" data-v="1">True</button><button class="opt" data-v="0">False</button>`;
+    let lock=false;d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;
+      const ok=(b.dataset.v==='1')===a;b.classList.add(ok?'right':'wrong');if(ok)addStar();
+      else d.querySelector(`.opt[data-v="${a?1:0}"]`).classList.add('right')});
+    $('tfBox').appendChild(d)});
+})();
+
+/* ---------- final test ---------- */
+const EX=[
+ ['Spanish ___ in Mexico.',['is spoken','are spoken','speaks'],'is spoken'],
+ ['These T-shirts ___ in Turkey.',['is made','are made','make'],'are made'],
+ ['___ the windows cleaned every week?',['Is','Are','Do'],'Are'],
+ ['Milk ___ in this shop.',["isn't sold","aren't sold","doesn't sold"],"isn't sold"],
+ ['Football ___ all over the world.',['plays','is played','is play'],'is played'],
+ ['The museum ___ by thousands of tourists every year.',['is visited','visits','are visited'],'is visited'],
+ ['Where ___ coffee grown?',['is','are','does'],'is'],
+ ['Our homework ___ every day.',['is checked','checks','is check'],'is checked'],
+ ['The cakes ___ by my grandma.',['bake','is baked','are baked'],'are baked'],
+ ['Bananas ___ in Ukraine.',["isn't grown","aren't grown","don't grown"],"aren't grown"]
+];
+let exI=0,exScore=0;
+function exShow(){const [q,o,a]=EX[exI];let lock=false;
+  $('exN').textContent=`Question ${exI+1} of ${EX.length}`;$('exQ').innerHTML=q.replace('___','<span class="gap">___</span>');
+  $('exFb').textContent='';$('exNext').style.display='none';$('exOpts').innerHTML='';
+  shuffle(o).forEach(x=>{const b=document.createElement('button');b.className='opt';b.textContent=x;
+    b.onclick=()=>{if(lock)return;lock=true;
+      if(x===a){b.classList.add('right');exScore++;addStar();$('exFb').className='fb ok';$('exFb').textContent='✔ Correct!'}
+      else{b.classList.add('wrong');$('exFb').className='fb no';$('exFb').textContent='✘ Correct answer: '+a;
+        [...$('exOpts').children].find(c=>c.textContent===a).classList.add('right')}
+      $('exQ').innerHTML=q.replace('___',`<span class="gap">${a}</span>`);
+      if(exI<EX.length-1)$('exNext').style.display='inline-block';
+      else $('exFb').textContent+=`  👑 Your exam result: ${exScore} / ${EX.length}`;};
+    $('exOpts').appendChild(b)});}
+$('exNext').onclick=()=>{exI++;exShow()};
+exShow();
+
+/* ---------- final report ---------- */
+const MAXS={'Start':1,'Is / Are':14,'V3 Machine':12,'Chocolate':7,'Quality Control':16,'By or Not':8,'Rewrite':16,'World Quiz':12,'Robot':14,'Reading':15,'Made in UA':8,'Final Test':10};
+function buildReport(){
+  $('finalStars').textContent=stars;
+  $('report').innerHTML=Object.keys(MAXS).map(k=>{const g=perSt[k]||0;return `${g>=MAXS[k]?'✅':g?'🟡':'⬜'} ${k}: <b>${g}</b> / ${MAXS[k]} ⭐`}).join('<br>');
+}
+$('stuName').addEventListener('input',()=>{$('repName').textContent=$('stuName').value?'👷 '+$('stuName').value:''});
+</script>
+</body>
+</html>
